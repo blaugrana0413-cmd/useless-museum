@@ -389,20 +389,24 @@
 
   <main>
     <section class="hero">
-      <h1>押しても、絶対に自分で消してくる箱。</h1>
-      <p>実用性ゼロ。なのに人類が70年以上も本気で作っては笑っている「無意味マシン（Useless Machine）」のミニ体験＆動画図鑑です。</p>
+      <h1 id="toyTitle">第1回：押しても絶対に自分で消してくる箱</h1>
+      <p id="toySubtitle">実用性ゼロ。なのに人類が70年以上も本気で作っては笑っている「無意味マシン（Useless Machine）」のミニ体験＆動画図鑑です。</p>
     </section>
 
     <!-- Interactive Toy -->
     <section class="toy-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <span class="pill" style="font-size:12px;">🎲 毎週日曜 9:00 JST 自動生成ミニおもちゃ</span>
+        <select id="toySelector" style="padding:5px 10px;border-radius:8px;border:1px solid #d1d5db;font-size:12px;font-weight:700;background:#fff;cursor:pointer;"></select>
+      </div>
       <div class="toy-status">
-        <span class="pill">押した回数: <strong id="pressCount">0</strong> 回</span>
+        <span class="pill">プレイ回数: <strong id="pressCount">0</strong> 回</span>
         <span class="pill">マシンの機嫌: <strong id="moodText">穏やか 😊</strong></span>
       </div>
 
       <div id="speechBubble" class="speech-bubble">「赤いスイッチを押してみて…」</div>
 
-      <div class="box-stage">
+      <div id="toyStage" class="box-stage">
         <div id="boxLid" class="box-lid"></div>
         <svg id="robotArm" class="robot-arm" viewBox="0 0 130 90">
           <path d="M 15 80 L 40 28 L 112 24" fill="none" stroke="#9ca3af" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
@@ -416,12 +420,14 @@
             <div class="toggle-knob"></div>
           </div>
         </button>
-        <div class="box-body">
-          <span class="box-plaque">LEAVE ME ALONE BOX</span>
+        <div id="boxBody" class="box-body">
+          <span id="boxPlaque" class="box-plaque">LEAVE ME ALONE BOX</span>
         </div>
       </div>
 
-      <div class="toy-hint">※ スイッチをクリックすると、箱が反応して勝手にOFFに戻します（連打すると怒ります）。</div>
+      <div id="altStage" style="display:none;min-height:220px;align-items:center;justify-content:center;flex-direction:column;position:relative;margin-bottom:16px;border:1px dashed #e5e7eb;border-radius:14px;background:#fffbeb;padding:16px;overflow:hidden;"></div>
+
+      <div id="toyHint" class="toy-hint">※ スイッチをクリックすると、箱が反応して勝手にOFFに戻します（連打すると怒ります）。</div>
     </section>
 
     <!-- Real YouTube Collection -->
@@ -503,83 +509,272 @@
         soundBtn.textContent = soundOn ? '🔊 効果音: ON' : '🔇 効果音: OFF';
       });
 
+      const toyStage = document.getElementById('toyStage');
+      const altStage = document.getElementById('altStage');
+      const boxBody = document.getElementById('boxBody');
+      const boxPlaque = document.getElementById('boxPlaque');
+      const toyTitleEl = document.getElementById('toyTitle');
+      const toySubtitleEl = document.getElementById('toySubtitle');
+      const toyHintEl = document.getElementById('toyHint');
+      const toySelector = document.getElementById('toySelector');
+
+      let activeToy = {
+        type: 'useless-box',
+        title: '第1回：押しても絶対に自分で消してくる箱',
+        subtitle: '実用性ゼロ。スイッチをONにすると、箱の中からアームが出て即座にOFFにしてきます。',
+        theme: { primary: '#d97706', dark: '#78350f', accent: '#ef4444' },
+        plaque: 'LEAVE ME ALONE BOX',
+        moods: ['穏やか 😊', 'ちょっと迷惑 😐', 'イライラ 😠', 'ブチギレ 💢'],
+        lines: [
+          '「赤いスイッチを押してみて…」',
+          '「おっと、消しておきますね」',
+          '「はい、オフっと。」',
+          '「……チラッ（また押したな？）」',
+          '「触らないでって言ったよね！？」',
+          '「いい加減にしろ！！💢」'
+        ]
+      };
+
       function updateMood() {
-        if (count <= 2) moodTextEl.textContent = '穏やか 😊';
-        else if (count <= 5) moodTextEl.textContent = 'ちょっと迷惑 😐';
-        else if (count <= 9) moodTextEl.textContent = 'イライラ 😠';
-        else moodTextEl.textContent = 'ブチギレ 💢';
+        const moods = activeToy.moods || ['穏やか 😊', 'ちょっと迷惑 😐', 'イライラ 😠', 'ブチギレ 💢'];
+        if (count <= 2) moodTextEl.textContent = moods[0];
+        else if (count <= 5) moodTextEl.textContent = moods[1] || moods[0];
+        else if (count <= 9) moodTextEl.textContent = moods[2] || moods[1] || moods[0];
+        else moodTextEl.textContent = moods[3] || moods[moods.length - 1];
       }
 
       function wait(ms) {
         return new Promise((r) => setTimeout(r, ms));
       }
 
-      async function runReaction() {
+      async function runBoxReaction() {
         busy = true;
         count += 1;
         pressCountEl.textContent = String(count);
         updateMood();
-
+        const lines = activeToy.lines || [];
+        const pick = (i, fb) => lines[i] || fb;
         const mode = count <= 2 ? 0 : (count <= 5 ? (count % 2 === 0 ? 1 : 2) : (count % 3));
 
         if (mode === 0) {
-          speechEl.textContent = count === 1 ? '「おっと、消しておきますね」' : '「はい、オフっと。」';
-          await wait(280);
+          speechEl.textContent = count === 1 ? pick(1, '「おっと、消しておきますね」') : pick(2, '「はい、オフっと。」');
+          await wait(260);
           boxLid.classList.add('open');
           playTone(220, 0.08, 'triangle');
-          await wait(180);
+          await wait(170);
           robotArm.classList.add('out');
-          await wait(160);
+          await wait(150);
           toggleLever.classList.remove('on');
           playTone(520, 0.06, 'square');
-          await wait(220);
-          robotArm.classList.remove('out');
-          await wait(140);
-          boxLid.classList.remove('open');
-        } else if (mode === 1) {
-          speechEl.textContent = '「……チラッ（また押したな？）」';
-          await wait(350);
-          boxLid.classList.add('peek');
-          playTone(180, 0.08, 'sine');
-          await wait(500);
-          boxLid.classList.remove('peek');
-          await wait(450);
-          speechEl.textContent = '「やれやれ、消すぞ」';
-          boxLid.classList.add('open');
-          await wait(160);
-          robotArm.classList.add('out');
-          await wait(160);
-          toggleLever.classList.remove('on');
-          playTone(480, 0.06, 'square');
           await wait(200);
           robotArm.classList.remove('out');
           await wait(140);
           boxLid.classList.remove('open');
+        } else if (mode === 1) {
+          speechEl.textContent = pick(3, '「……チラッ（また押したな？）」');
+          await wait(320);
+          boxLid.classList.add('peek');
+          playTone(180, 0.08, 'sine');
+          await wait(480);
+          boxLid.classList.remove('peek');
+          await wait(400);
+          speechEl.textContent = pick(2, '「やれやれ、消すぞ」');
+          boxLid.classList.add('open');
+          await wait(150);
+          robotArm.classList.add('out');
+          await wait(150);
+          toggleLever.classList.remove('on');
+          playTone(480, 0.06, 'square');
+          await wait(180);
+          robotArm.classList.remove('out');
+          await wait(140);
+          boxLid.classList.remove('open');
         } else {
-          speechEl.textContent = count >= 8 ? '「いい加減にしろ！！💢」' : '「触らないでって言ったよね！？」';
-          await wait(110);
+          speechEl.textContent = count >= 8 ? pick(lines.length - 1, '「いい加減にしろ！！💢」') : pick(4, '「触らないでって言ったよね！？」');
+          await wait(100);
           boxLid.classList.add('open');
           playTone(300, 0.05, 'sawtooth');
-          await wait(100);
+          await wait(90);
           robotArm.classList.add('out');
-          await wait(100);
+          await wait(90);
           toggleLever.classList.remove('on');
           playTone(680, 0.07, 'sawtooth');
-          await wait(120);
+          await wait(110);
           robotArm.classList.remove('out');
-          await wait(100);
+          await wait(90);
           boxLid.classList.remove('open');
         }
-
         busy = false;
       }
 
       toggleBtn.addEventListener('click', () => {
-        if (busy) return;
+        if (busy || activeToy.type !== 'useless-box') return;
         toggleLever.classList.add('on');
         playTone(640, 0.05, 'square');
-        runReaction();
+        runBoxReaction();
       });
+
+      function mountToy(toy) {
+        activeToy = toy;
+        count = 0;
+        busy = false;
+        pressCountEl.textContent = '0';
+        updateMood();
+        toyTitleEl.textContent = toy.title || '世界の「珍・無意味マシン」博物館';
+        toySubtitleEl.textContent = toy.subtitle || '';
+        speechEl.textContent = (toy.lines && toy.lines[0]) || '「遊んでみて…」';
+        altStage.textContent = '';
+
+        if (toy.type === 'useless-box') {
+          toyStage.style.display = 'block';
+          altStage.style.display = 'none';
+          const th = toy.theme || {};
+          boxBody.style.background = `linear-gradient(180deg, ${th.primary || '#d97706'} 0%, ${th.dark || '#78350f'} 100%)`;
+          boxBody.style.borderColor = th.dark || '#78350f';
+          boxLid.style.background = th.dark || '#92400e';
+          boxPlaque.textContent = toy.plaque || 'LEAVE ME ALONE BOX';
+          toyHintEl.textContent = '※ スイッチをクリックすると、箱が反応して勝手にOFFに戻します（連打すると怒ります）。';
+        } else if (toy.type === 'runaway-button') {
+          toyStage.style.display = 'none';
+          altStage.style.display = 'flex';
+          toyHintEl.textContent = '※ ボタンにカーソルを近づけると逃げ回ります（10回追いかけると…？）。';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = toy.plaque || 'DO NOT CLICK';
+          btn.style.cssText = `position:absolute;padding:12px 22px;border-radius:999px;border:none;background:${toy.theme?.primary || '#2563eb'};color:#fff;font-weight:800;font-size:14px;cursor:pointer;transition:left 0.14s,top 0.14s;left:50%;top:50%;transform:translate(-50%,-50%);`;
+          let dodges = 0;
+          const dodge = () => {
+            if (dodges >= 10) return;
+            dodges += 1;
+            count += 1;
+            pressCountEl.textContent = String(count);
+            updateMood();
+            playTone(380 + dodges * 25, 0.05, 'triangle');
+            const lines = toy.lines || [];
+            speechEl.textContent = lines[Math.min(dodges % (lines.length - 1), lines.length - 1)] || '「逃げろ！」';
+            if (dodges >= 10) {
+              speechEl.textContent = lines[lines.length - 2] || '「…わかった、押していいよ」';
+              btn.style.left = '50%';
+              btn.style.top = '50%';
+              return;
+            }
+            const x = 18 + Math.random() * 64;
+            const y = 22 + Math.random() * 56;
+            btn.style.left = x + '%';
+            btn.style.top = y + '%';
+          };
+          btn.addEventListener('mouseenter', dodge);
+          btn.addEventListener('click', () => {
+            if (dodges < 10) { dodge(); return; }
+            playTone(620, 0.1, 'square');
+            speechEl.textContent = (toy.lines && toy.lines[toy.lines.length - 1]) || '「押したところで何も起きないけどね！」';
+            dodges = 0;
+          });
+          altStage.appendChild(btn);
+        } else if (toy.type === 'infinite-bubble') {
+          toyStage.style.display = 'none';
+          altStage.style.display = 'flex';
+          toyHintEl.textContent = '※ プチプチをクリックして無心で潰してください（全滅すると自動で復活します）。';
+          const wrap = document.createElement('div');
+          wrap.style.cssText = 'display:grid;grid-template-columns:repeat(5,44px);gap:10px;';
+          let poppedInGrid = 0;
+          function buildGrid() {
+            wrap.textContent = '';
+            poppedInGrid = 0;
+            for (let i = 0; i < 15; i++) {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.style.cssText = `width:44px;height:44px;border-radius:50%;border:2px solid ${toy.theme?.primary || '#059669'};background:radial-gradient(circle at 35% 35%,#fff,#a7f3d0);cursor:pointer;font-size:16px;transition:transform 0.1s;`;
+              b.addEventListener('click', () => {
+                if (b.disabled) return;
+                b.disabled = true;
+                b.style.background = '#e5e7eb';
+                b.style.borderColor = '#9ca3af';
+                b.style.transform = 'scale(0.88)';
+                b.textContent = '💥';
+                count += 1;
+                poppedInGrid += 1;
+                pressCountEl.textContent = String(count);
+                updateMood();
+                playTone(count % 10 === 0 ? 780 : 420 + (count % 5) * 40, 0.06, 'sine');
+                const lines = toy.lines || [];
+                speechEl.textContent = lines[Math.min(Math.floor(count / 3), lines.length - 1)] || '「プチッ」';
+                if (poppedInGrid >= 15) setTimeout(buildGrid, 350);
+              });
+              wrap.appendChild(b);
+            }
+          }
+          buildGrid();
+          altStage.appendChild(wrap);
+        } else {
+          // pointless-meter
+          toyStage.style.display = 'none';
+          altStage.style.display = 'flex';
+          toyHintEl.textContent = '※ ボタンを長押ししている間だけ「何もしない時間」を計測します。';
+          const barWrap = document.createElement('div');
+          barWrap.style.cssText = 'width:100%;max-width:340px;height:20px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-bottom:14px;';
+          const bar = document.createElement('div');
+          bar.style.cssText = `width:0%;height:100%;background:${toy.theme?.primary || '#7c3aed'};transition:width 0.05s;`;
+          barWrap.appendChild(bar);
+          const holdBtn = document.createElement('button');
+          holdBtn.type = 'button';
+          holdBtn.textContent = '長押しして無意味を計測';
+          holdBtn.style.cssText = `padding:12px 24px;border-radius:10px;border:none;background:${toy.theme?.primary || '#7c3aed'};color:#fff;font-weight:800;cursor:pointer;`;
+          let timer = null;
+          let sec = 0;
+          const startHold = () => {
+            if (timer) return;
+            sec = 0;
+            speechEl.textContent = (toy.lines && toy.lines[1]) || '「計測中…何も生産していません…」';
+            timer = setInterval(() => {
+              sec += 0.1;
+              bar.style.width = Math.min(100, sec * 20) + '%';
+              playTone(220 + sec * 30, 0.04, 'sine', 0.03);
+            }, 100);
+          };
+          const stopHold = () => {
+            if (!timer) return;
+            clearInterval(timer);
+            timer = null;
+            count += 1;
+            pressCountEl.textContent = String(count);
+            updateMood();
+            speechEl.textContent = `「素晴らしい！ ${sec.toFixed(1)}秒 の完全な無駄時間です！」`;
+            playTone(660, 0.1, 'triangle');
+          };
+          holdBtn.addEventListener('mousedown', startHold);
+          holdBtn.addEventListener('touchstart', startHold);
+          window.addEventListener('mouseup', stopHold);
+          window.addEventListener('touchend', stopHold);
+          altStage.appendChild(barWrap);
+          altStage.appendChild(holdBtn);
+        }
+      }
+
+      fetch('weekly_toy.json?v=' + Date.now())
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((data) => {
+          const allToys = [data.current, ...(data.archive || [])].filter(Boolean);
+          if (!allToys.length) { mountToy(activeToy); return; }
+          toySelector.textContent = '';
+          allToys.forEach((t, idx) => {
+            const opt = document.createElement('option');
+            opt.value = String(idx);
+            opt.textContent = (idx === 0 ? '★今週: ' : '過去: ') + t.title;
+            toySelector.appendChild(opt);
+          });
+          toySelector.addEventListener('change', () => {
+            const picked = allToys[Number(toySelector.value)] || allToys[0];
+            mountToy(picked);
+          });
+          mountToy(allToys[0]);
+        })
+        .catch(() => {
+          const opt = document.createElement('option');
+          opt.textContent = '★今週: ' + activeToy.title;
+          toySelector.appendChild(opt);
+          mountToy(activeToy);
+        });
 
       const FALLBACK_VIDEOS = [
         { id: 'fkaciOzu7uY', title: '① いじめてみた（初代）', note: '「ただOFFにするだけ」のはずが、じわじわ感情が宿っていく伝説の初代。' },
