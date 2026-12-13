@@ -381,7 +381,7 @@
     <div class="header-inner">
       <div class="brand">
         <span>⚙️ 世界の「珍・無意味マシン」博物館</span>
-        <span class="badge">PROTO v1</span>
+        <span class="badge">AUTO WEEKLY</span>
       </div>
       <button id="soundToggle" class="sound-btn" type="button">🔊 効果音: ON</button>
     </div>
@@ -425,41 +425,11 @@
     </section>
 
     <!-- Real YouTube Collection -->
-    <h2 class="sec-title">📺 世界の「無意味マシン」名作動画（実機シリーズ）</h2>
-    <div class="video-grid">
-      <article class="video-card">
-        <div class="video-wrap">
-          <iframe src="https://www.youtube.com/embed/fkaciOzu7uY?rel=0" title="Battle with The Most Useless Machine EVER - 1st Edition" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-        </div>
-        <div class="video-info">
-          <h3>① いじめてみた（初代）</h3>
-          <p>「ただOFFにするだけ」のはずが、じわじわ感情が宿っていく伝説の初代。</p>
-          <a class="video-link" href="https://www.youtube.com/watch?v=fkaciOzu7uY" target="_blank" rel="noopener">YouTubeで見る &rarr;</a>
-        </div>
-      </article>
-
-      <article class="video-card">
-        <div class="video-wrap">
-          <iframe src="https://www.youtube.com/embed/bOD2-mRphTI?rel=0" title="Battle with The Most Useless Machine EVER - 2nd Edition" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-        </div>
-        <div class="video-info">
-          <h3>② 戦ってみた（第2弾）</h3>
-          <p>連打・フェイント・高速モードまで搭載され、もはや人間と箱の心理戦に。</p>
-          <a class="video-link" href="https://www.youtube.com/watch?v=bOD2-mRphTI" target="_blank" rel="noopener">YouTubeで見る &rarr;</a>
-        </div>
-      </article>
-
-      <article class="video-card">
-        <div class="video-wrap">
-          <iframe src="https://www.youtube.com/embed/D5hXI5kkf-4?rel=0" title="Battle with The Most Useless Machine EVER - Sister Edition" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-        </div>
-        <div class="video-info">
-          <h3>③ 駄々こねてきた（Sister版）</h3>
-          <p>開け方・引っ込み方に性格が出すぎて、つい応援したくなる名作。</p>
-          <a class="video-link" href="https://www.youtube.com/watch?v=D5hXI5kkf-4" target="_blank" rel="noopener">YouTubeで見る &rarr;</a>
-        </div>
-      </article>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+      <h2 class="sec-title" style="margin:0;">📺 世界の「無意味マシン＆珍発明」動画コレクション</h2>
+      <span id="collectionMeta" style="font-size:12px;color:var(--muted);">毎週日曜 9:00 JST 自動収集</span>
     </div>
+    <div id="videoGrid" class="video-grid"></div>
 
     <!-- Trivia -->
     <h2 class="sec-title">🧠 ゆるい豆知識：なぜ天才たちは「無意味」を作るのか</h2>
@@ -610,6 +580,61 @@
         playTone(640, 0.05, 'square');
         runReaction();
       });
+
+      const FALLBACK_VIDEOS = [
+        { id: 'fkaciOzu7uY', title: '① いじめてみた（初代）', note: '「ただOFFにするだけ」のはずが、じわじわ感情が宿っていく伝説の初代。' },
+        { id: 'bOD2-mRphTI', title: '② 戦ってみた（第2弾）', note: '連打・フェイント・高速モードまで搭載され、もはや人間と箱の心理戦に。' },
+        { id: 'D5hXI5kkf-4', title: '③ 駄々こねてきた（Sister版）', note: '開け方・引っ込み方に性格が出すぎて、つい応援したくなる名作。' }
+      ];
+
+      function renderVideos(videos, updatedAt) {
+        const grid = document.getElementById('videoGrid');
+        const metaEl = document.getElementById('collectionMeta');
+        grid.textContent = '';
+        if (metaEl) {
+          metaEl.textContent = `展示中: ${videos.length}本（毎週日曜 9:00 JST 自動収集${updatedAt ? '・最終更新 ' + updatedAt : ''}）`;
+        }
+        videos.forEach((v) => {
+          const safeId = encodeURIComponent(v.id);
+          const card = document.createElement('article');
+          card.className = 'video-card';
+
+          const wrap = document.createElement('div');
+          wrap.className = 'video-wrap';
+          const iframe = document.createElement('iframe');
+          iframe.src = `https://www.youtube.com/embed/${safeId}?rel=0`;
+          iframe.title = v.title || 'Useless Machine Video';
+          iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+          iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+          iframe.allowFullscreen = true;
+          wrap.appendChild(iframe);
+
+          const info = document.createElement('div');
+          info.className = 'video-info';
+          const h3 = document.createElement('h3');
+          h3.textContent = v.title || 'Untitled';
+          const p = document.createElement('p');
+          p.textContent = (v.author ? `[${v.author}] ` : '') + (v.note || '');
+          const a = document.createElement('a');
+          a.className = 'video-link';
+          a.href = `https://www.youtube.com/watch?v=${safeId}`;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = 'YouTubeで見る →';
+
+          info.appendChild(h3);
+          info.appendChild(p);
+          info.appendChild(a);
+          card.appendChild(wrap);
+          card.appendChild(info);
+          grid.appendChild(card);
+        });
+      }
+
+      fetch('videos.json?v=' + Date.now())
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((data) => renderVideos(data.videos || FALLBACK_VIDEOS, data.updated_at))
+        .catch(() => renderVideos(FALLBACK_VIDEOS, ''));
     })();
   </script>
 </body>
