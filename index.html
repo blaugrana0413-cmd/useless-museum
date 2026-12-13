@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>世界の「珍・無意味マシン」博物館 — Useless Machine Museum</title>
+  <meta name="description" content="スイッチをONにすると自分でOFFにするだけの「無意味マシン」で遊べるインタラクティブ図鑑＆動画コレクション。" />
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4JBQRB5E9M"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-4JBQRB5E9M');
+  </script>
+  <style>
+    :root {
+      --bg: #fefce8;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --wood: #b45309;
+      --wood-light: #d97706;
+      --wood-dark: #78350f;
+      --red: #dc2626;
+      --green: #16a34a;
+      --accent: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
+      background: radial-gradient(circle at top, #fef9c3 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: #1f2937;
+      color: #fff;
+      padding: 16px 20px;
+      border-bottom: 4px solid #f59e0b;
+    }
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      background: #f59e0b;
+      color: #1f2937;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      font-size: clamp(24px, 4vw, 34px);
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto;
+      font-size: 15px;
+    }
+
+    /* Interactive Useless Box */
+    .toy-card {
+      background: var(--surface);
+      border: 2px solid #fde68a;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(180, 83, 9, 0.08);
+      margin-bottom: 36px;
+      text-align: center;
+    }
+    .toy-status {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .pill {
+      background: #f3f4f6;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .speech-bubble {
+      display: inline-block;
+      background: #1f2937;
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      min-height: 38px;
+      transition: transform 0.15s;
+    }
+    .box-stage {
+      position: relative;
+      width: 320px;
+      height: 220px;
+      margin: 0 auto 16px;
+      user-select: none;
+    }
+    .box-body {
+      position: absolute;
+      bottom: 0;
+      left: 20px;
+      width: 280px;
+      height: 120px;
+      background: linear-gradient(180deg, var(--wood-light) 0%, var(--wood) 60%, var(--wood-dark) 100%);
+      border-radius: 12px;
+      border: 3px solid var(--wood-dark);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.18);
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .box-plaque {
+      background: #fef3c7;
+      color: #78350f;
+      font-family: monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 4px;
+      border: 1px solid #d97706;
+      letter-spacing: 0.08em;
+    }
+    .box-lid {
+      position: absolute;
+      bottom: 118px;
+      left: 22px;
+      width: 140px;
+      height: 16px;
+      background: #92400e;
+      border: 2px solid var(--wood-dark);
+      border-radius: 6px 6px 0 0;
+      transform-origin: left bottom;
+      transform: rotate(0deg);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 4;
+    }
+    .box-lid.open {
+      transform: rotate(-72deg);
+    }
+    .box-lid.peek {
+      transform: rotate(-22deg);
+    }
+    .robot-arm {
+      position: absolute;
+      bottom: 85px;
+      left: 95px;
+      width: 130px;
+      height: 90px;
+      transform-origin: 20px 80px;
+      transform: rotate(65deg) scale(0.8);
+      opacity: 0;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.12s;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .robot-arm.out {
+      transform: rotate(-4deg) scale(1);
+      opacity: 1;
+    }
+    .robot-arm.peek {
+      transform: rotate(42deg) scale(0.9);
+      opacity: 1;
+    }
+    .switch-plate {
+      position: absolute;
+      bottom: 120px;
+      right: 54px;
+      width: 58px;
+      height: 14px;
+      background: #9ca3af;
+      border-radius: 4px 4px 0 0;
+      border: 2px solid #4b5563;
+      z-index: 3;
+    }
+    .toggle-btn {
+      position: absolute;
+      bottom: 132px;
+      right: 68px;
+      width: 30px;
+      height: 44px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      z-index: 5;
+      padding: 0;
+    }
+    .toggle-lever {
+      width: 10px;
+      height: 36px;
+      margin: 0 auto;
+      background: linear-gradient(90deg, #e5e7eb, #9ca3af);
+      border: 2px solid #374151;
+      border-radius: 6px;
+      transform-origin: bottom center;
+      transform: rotate(26deg);
+      transition: transform 0.12s ease-out;
+    }
+    .toggle-lever.on {
+      transform: rotate(-26deg);
+    }
+    .toggle-knob {
+      width: 18px;
+      height: 18px;
+      background: var(--red);
+      border-radius: 50%;
+      margin: -6px auto 0;
+      border: 2px solid #7f1d1d;
+    }
+    .toggle-lever.on .toggle-knob {
+      background: var(--green);
+      border-color: #14532d;
+    }
+    .toy-hint {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .sound-btn {
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Section Headings */
+    h2.sec-title {
+      font-size: 20px;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Video Grid */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-bottom: 36px;
+    }
+    .video-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+    }
+    .video-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      background: #000;
+    }
+    .video-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .video-info {
+      padding: 14px 16px;
+    }
+    .video-info h3 {
+      font-size: 15px;
+      margin: 0 0 6px;
+    }
+    .video-info p {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .video-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .video-link:hover { text-decoration: underline; }
+
+    /* Trivia Grid */
+    .trivia-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+    .trivia-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid #f59e0b;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .trivia-card h3 {
+      font-size: 15px;
+      margin: 0 0 6px;
+    }
+    .trivia-card p {
+      font-size: 13.5px;
+      color: #4b5563;
+      margin: 0;
+    }
+
+    /* Footer Bridge */
+    .bridge {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .bridge h3 { margin: 0 0 4px; font-size: 16px; }
+    .bridge p { margin: 0; font-size: 13px; color: var(--muted); }
+    .bridge-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-outline { background: #f8fafc; color: #1f2937; border: 1px solid #cbd5e1; }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 32px;
+    }
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span>⚙️ 世界の「珍・無意味マシン」博物館</span>
+        <span class="badge">PROTO v1</span>
+      </div>
+      <button id="soundToggle" class="sound-btn" type="button">🔊 効果音: ON</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>押しても、絶対に自分で消してくる箱。</h1>
+      <p>実用性ゼロ。なのに人類が70年以上も本気で作っては笑っている「無意味マシン（Useless Machine）」のミニ体験＆動画図鑑です。</p>
+    </section>
+
+    <!-- Interactive Toy -->
+    <section class="toy-card">
+      <div class="toy-status">
+        <span class="pill">押した回数: <strong id="pressCount">0</strong> 回</span>
+        <span class="pill">マシンの機嫌: <strong id="moodText">穏やか 😊</strong></span>
+      </div>
+
+      <div id="speechBubble" class="speech-bubble">「赤いスイッチを押してみて…」</div>
+
+      <div class="box-stage">
+        <div id="boxLid" class="box-lid"></div>
+        <svg id="robotArm" class="robot-arm" viewBox="0 0 130 90">
+          <path d="M 15 80 L 40 28 L 112 24" fill="none" stroke="#9ca3af" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M 15 80 L 40 28 L 112 24" fill="none" stroke="#e5e7eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="40" cy="28" r="7" fill="#374151" />
+          <rect x="106" y="16" width="16" height="16" rx="4" fill="#ef4444" stroke="#7f1d1d" stroke-width="2" />
+        </svg>
+        <div class="switch-plate"></div>
+        <button id="toggleBtn" class="toggle-btn" type="button" aria-label="Toggle Useless Machine Switch">
+          <div id="toggleLever" class="toggle-lever">
+            <div class="toggle-knob"></div>
+          </div>
+        </button>
+        <div class="box-body">
+          <span class="box-plaque">LEAVE ME ALONE BOX</span>
+        </div>
+      </div>
+
+      <div class="toy-hint">※ スイッチをクリックすると、箱が反応して勝手にOFFに戻します（連打すると怒ります）。</div>
+    </section>
+
+    <!-- Real YouTube Collection -->
+    <h2 class="sec-title">📺 世界の「無意味マシン」名作動画（実機シリーズ）</h2>
+    <div class="video-grid">
+      <article class="video-card">
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/fkaciOzu7uY?rel=0" title="Battle with The Most Useless Machine EVER - 1st Edition" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+        <div class="video-info">
+          <h3>① いじめてみた（初代）</h3>
+          <p>「ただOFFにするだけ」のはずが、じわじわ感情が宿っていく伝説の初代。</p>
+          <a class="video-link" href="https://www.youtube.com/watch?v=fkaciOzu7uY" target="_blank" rel="noopener">YouTubeで見る &rarr;</a>
+        </div>
+      </article>
+
+      <article class="video-card">
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/bOD2-mRphTI?rel=0" title="Battle with The Most Useless Machine EVER - 2nd Edition" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+        <div class="video-info">
+          <h3>② 戦ってみた（第2弾）</h3>
+          <p>連打・フェイント・高速モードまで搭載され、もはや人間と箱の心理戦に。</p>
+          <a class="video-link" href="https://www.youtube.com/watch?v=bOD2-mRphTI" target="_blank" rel="noopener">YouTubeで見る &rarr;</a>
+        </div>
+      </article>
+
+      <article class="video-card">
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/D5hXI5kkf-4?rel=0" title="Battle with The Most Useless Machine EVER - Sister Edition" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+        <div class="video-info">
+          <h3>③ 駄々こねてきた（Sister版）</h3>
+          <p>開け方・引っ込み方に性格が出すぎて、つい応援したくなる名作。</p>
+          <a class="video-link" href="https://www.youtube.com/watch?v=D5hXI5kkf-4" target="_blank" rel="noopener">YouTubeで見る &rarr;</a>
+        </div>
+      </article>
+    </div>
+
+    <!-- Trivia -->
+    <h2 class="sec-title">🧠 ゆるい豆知識：なぜ天才たちは「無意味」を作るのか</h2>
+    <div class="trivia-grid">
+      <div class="trivia-card">
+        <h3>生みの親は「情報理論の父」</h3>
+        <p>1952年、ベル研究所の天才数学者クロード・シャノンとAIの父マービン・ミンスキーが、デスクの上でジョークとして作った「Ultimate Machine」が元祖と言われています。</p>
+      </div>
+      <div class="trivia-card">
+        <h3>「何もしない」ための機構設計</h3>
+        <p>実は内部にはカムやリンク機構、サーボ制御が詰まっており、「スイッチを切る」ためだけに精密な動きがプログラムされています。</p>
+      </div>
+      <div class="trivia-card">
+        <h3>無意味だから、愛着が湧く</h3>
+        <p>便利すぎる道具は存在を意識されませんが、「嫌々スイッチを消す箱」にはなぜか性格と生命感を感じてしまうのが人間の面白いところです。</p>
+      </div>
+    </div>
+
+    <!-- Natural Product Bridge -->
+    <section class="bridge">
+      <div>
+        <h3>🔧 自分の手で動く機構・3Dモデルを作ってみたい方へ</h3>
+        <p>Co:Creation Lab では、AI × コードCAD（CadQuery）で機構パーツを設計できるスターターキットや自動化ツールを公開しています。</p>
+      </div>
+      <div class="bridge-btns">
+        <a class="btn btn-primary" href="https://cocreation-lab.booth.pm/items/9336313" target="_blank" rel="noopener">AI×コードCAD 無料版（BOOTH）&rarr;</a>
+        <a class="btn btn-outline" href="https://blaugrana0413-cmd.github.io/">Co Creation Lab トップへ</a>
+      </div>
+    </section>
+
+    <footer>
+      <p>Co Creation Lab — Fun Media Prototype | <a href="https://blaugrana0413-cmd.github.io/automation/">Simple Automation Lab</a></p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById('toggleBtn');
+      const toggleLever = document.getElementById('toggleLever');
+      const boxLid = document.getElementById('boxLid');
+      const robotArm = document.getElementById('robotArm');
+      const pressCountEl = document.getElementById('pressCount');
+      const moodTextEl = document.getElementById('moodText');
+      const speechEl = document.getElementById('speechBubble');
+      const soundBtn = document.getElementById('soundToggle');
+
+      let count = 0;
+      let busy = false;
+      let soundOn = true;
+      let audioCtx = null;
+
+      function playTone(freq, dur, type = 'square', vol = 0.06) {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch (_) {}
+      }
+
+      soundBtn.addEventListener('click', () => {
+        soundOn = !soundOn;
+        soundBtn.textContent = soundOn ? '🔊 効果音: ON' : '🔇 効果音: OFF';
+      });
+
+      function updateMood() {
+        if (count <= 2) moodTextEl.textContent = '穏やか 😊';
+        else if (count <= 5) moodTextEl.textContent = 'ちょっと迷惑 😐';
+        else if (count <= 9) moodTextEl.textContent = 'イライラ 😠';
+        else moodTextEl.textContent = 'ブチギレ 💢';
+      }
+
+      function wait(ms) {
+        return new Promise((r) => setTimeout(r, ms));
+      }
+
+      async function runReaction() {
+        busy = true;
+        count += 1;
+        pressCountEl.textContent = String(count);
+        updateMood();
+
+        const mode = count <= 2 ? 0 : (count <= 5 ? (count % 2 === 0 ? 1 : 2) : (count % 3));
+
+        if (mode === 0) {
+          speechEl.textContent = count === 1 ? '「おっと、消しておきますね」' : '「はい、オフっと。」';
+          await wait(280);
+          boxLid.classList.add('open');
+          playTone(220, 0.08, 'triangle');
+          await wait(180);
+          robotArm.classList.add('out');
+          await wait(160);
+          toggleLever.classList.remove('on');
+          playTone(520, 0.06, 'square');
+          await wait(220);
+          robotArm.classList.remove('out');
+          await wait(140);
+          boxLid.classList.remove('open');
+        } else if (mode === 1) {
+          speechEl.textContent = '「……チラッ（また押したな？）」';
+          await wait(350);
+          boxLid.classList.add('peek');
+          playTone(180, 0.08, 'sine');
+          await wait(500);
+          boxLid.classList.remove('peek');
+          await wait(450);
+          speechEl.textContent = '「やれやれ、消すぞ」';
+          boxLid.classList.add('open');
+          await wait(160);
+          robotArm.classList.add('out');
+          await wait(160);
+          toggleLever.classList.remove('on');
+          playTone(480, 0.06, 'square');
+          await wait(200);
+          robotArm.classList.remove('out');
+          await wait(140);
+          boxLid.classList.remove('open');
+        } else {
+          speechEl.textContent = count >= 8 ? '「いい加減にしろ！！💢」' : '「触らないでって言ったよね！？」';
+          await wait(110);
+          boxLid.classList.add('open');
+          playTone(300, 0.05, 'sawtooth');
+          await wait(100);
+          robotArm.classList.add('out');
+          await wait(100);
+          toggleLever.classList.remove('on');
+          playTone(680, 0.07, 'sawtooth');
+          await wait(120);
+          robotArm.classList.remove('out');
+          await wait(100);
+          boxLid.classList.remove('open');
+        }
+
+        busy = false;
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        if (busy) return;
+        toggleLever.classList.add('on');
+        playTone(640, 0.05, 'square');
+        runReaction();
+      });
+    })();
+  </script>
+</body>
+</html>
